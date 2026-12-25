@@ -2,9 +2,11 @@
 
 Two Trees Bluer v3 için Türkçe açıklamalı `robin_nano35_cfg.txt` dosyası üreten, tek sayfalık web aracı.
 
+**Tarayıcıda aç:** https://kilingon.github.io/bluer-v3-konfigurator/
+
 ## Kullanım
 
-1. `index.html` dosyasını indirip tarayıcıda açın.
+1. Yukarıdaki bağlantıyı açın (ya da `index.html` dosyasını indirip tarayıcıda açın).
 2. Ayarları değiştirin veya kendi cfg dosyanızı "Kendi cfg dosyanı aç" ile yükleyin.
 3. `txt indir` ile dosyayı alın, yalnızca `robin_nano35_cfg.txt` dosyasını SD kart / USB belleğe koyup yazıcıyı açın.
 
