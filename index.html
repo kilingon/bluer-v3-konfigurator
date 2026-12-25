@@ -1,0 +1,348 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Bluer v3 ayar konfigüratörü</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}[hidden]{display:none!important}</style></head><body><title>Bluer v3 ayar konfigüratörü</title>
+<meta name="claude:search" content="Two Trees Bluer v3 3D yazıcı için robin_nano35_cfg.txt ayar dosyası oluşturan konfigüratör. Ayarlar Türkçe açıklanır, değiştirilir ve txt dosyası indirilir. MKS Robin Nano config generator.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Düzen: solda bölüm listesi ve açıklamalı ayar satırları, sağda canlı txt önizlemesi */
+:root{--bg:#eef1f2;--panel:#fff;--ink:#17232a;--mut:#5b6b73;--line:#d3dcdf;--acc:#c43d32;--chg:#fff1d6;--warn:#8a5300;--mono:ui-monospace,"Cascadia Mono",Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12181b;--panel:#1a2226;--ink:#e6edef;--mut:#93a4ab;--line:#2d393f;--acc:#ff6b5e;--chg:#3a2f15;--warn:#f0b955;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12181b;--panel:#1a2226;--ink:#e6edef;--mut:#93a4ab;--line:#2d393f;--acc:#ff6b5e;--chg:#3a2f15;--warn:#f0b955;color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,sans-serif}
+.wrap{max-width:1280px;margin:auto;padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:22px;margin:0}h2{font-size:16px;margin:0 0 4px}p{margin:4px 0}.mut{color:var(--mut)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;align-items:center}
+input,select,button,textarea{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:6px 8px;box-sizing:border-box}
+button{cursor:pointer}button.go{background:var(--acc);border-color:var(--acc);color:var(--panel);font-weight:600}
+:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:16px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+details{background:var(--panel);border:1px solid var(--line);border-radius:6px;margin-bottom:8px}
+summary{cursor:pointer;padding:10px 14px;font-weight:600}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,200px);gap:4px 14px;padding:10px 14px;border-top:1px solid var(--line)}
+.row.chg{background:var(--chg)}
+@media(max-width:560px){.row{grid-template-columns:minmax(0,1fr)}}
+.name{font-weight:600}.key{font-family:var(--mono);font-size:12px;color:var(--mut);overflow-wrap:anywhere}
+.risk{color:var(--warn);font-size:12px;font-weight:600;margin-left:6px}
+.ctl{display:flex;flex-direction:column;gap:4px;min-width:0}.ctl input,.ctl select{width:100%}
+.ctl .col{display:flex;gap:4px}.ctl .col input[type=color]{width:44px;padding:2px;flex:none}
+.ctl button{font-size:12px;padding:2px 6px}
+.side{position:sticky;top:env(safe-area-inset-top,0px);max-height:100vh;overflow:auto}
+pre{font:12px/1.4 var(--mono);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px;overflow:auto;max-height:52vh;margin:8px 0}
+#warns{margin:0;padding-left:18px;color:var(--warn)}
+label.ck{display:flex;gap:6px;align-items:flex-start;margin:6px 0}
+</style>
+<div class="wrap">
+<h1>Bluer v3 ayar konfigüratörü</h1>
+<p class="mut">Ayarları değiştir, açıklamalı <b>robin_nano35_cfg.txt</b> dosyasını indir. Başlangıç değerleri gönderdiğin yapılandırma dosyasından alındı.</p>
+<div class="bar">
+  <input id="q" type="search" placeholder="Ayar ara (ör. sıcaklık, hız, Z_MAX)" aria-label="Ayar ara" style="flex:1;min-width:180px">
+  <label class="ck"><input type="checkbox" id="only"> Sadece değiştirdiklerim</label>
+  <button id="openBtn">Kendi cfg dosyanı aç</button><input type="file" id="file" accept=".txt,.cur,.CUR" hidden>
+  <button id="reset">Tümünü geri al</button>
+</div>
+<p id="src" class="mut">Yüklü dosya: paketteki robin_nano35_cfg.txt</p>
+<div class="grid">
+  <main id="form"></main>
+  <aside class="side">
+    <h2>Dosya</h2>
+    <label for="mode" class="mut">Açıklama biçimi</label><br>
+    <select id="mode" style="width:100%">
+      <option value="ascii">Türkçe açıklamalı, harfler sade (önerilen)</option>
+      <option value="utf">Türkçe açıklamalı, ç ğ ı ş ile (UTF-8)</option>
+      <option value="orig">Orijinal dosya, yalnızca değerler değişir</option>
+    </select>
+    <label class="ck"><input type="checkbox" id="nowifi" checked><span>Değiştirmediğim Wi-Fi satırlarını dosyaya yazma (yazıcının mevcut ağ ayarı korunsun)</span></label>
+    <ul id="warns"></ul>
+    <div class="bar"><button class="go" id="dl">txt indir</button><button id="copy">Kopyala</button><span id="msg" role="status"></span></div>
+    <p class="mut" id="diff"></p>
+    <pre id="out" tabindex="0"></pre>
+    <h2>Yazıcıya yükleme</h2>
+    <p>1. Yazıcıdaki mevcut ayar dosyasının yedeğini sakla.<br>2. Yalnızca <b>robin_nano35_cfg.txt</b> dosyasını boş bir SD karta / USB belleğe koy. .bin dosyalarını koyma.<br>3. Yazıcı kapalıyken tak, aç ve bekle.<br>4. Kartta dosya adı .CUR olduysa ayarlar okunmuştur.</p>
+    <p class="mut">Dosyada bulunan her ayar, ekrandan yaptığın kalibrasyonun (adım değeri, PID, Z ayarı gibi) üzerine yazar.</p>
+  </aside>
+</div>
+</div>
+<script>
+const B64="Iz09PT09PT09PT09PT09PT09PT2437y2uabE3Mno1sM9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0NCj5jZmdfaW5zZXJ0X2RldF9tb2R1bGUJCQkwCQkJI73TyOu2z7XnvOyy4sSjv+koMjpta3MgdXBzOzE6bWtzIDIyMGRldDswOm1rcyBwd2MpDQoNCj5jZmdfaGF2ZV91cHNfZGV2aWNlCQkJMAkJCSO7+sb3yse38cXksbhVUFO159S0KDE6ysc7MDq38SkNCg0KPmNmZ19wcmludF9vdmVyX2F1dG9fY2xvc2UJCTAJCQkjtPLN6rnYu/rF5NbDKDE6v6rG9KO7MDq52LHVKaGj0Oi07sXkobC08s3qudi7+sSjv+mhscq508MNCg0KPlBSSU5UX0ZJTklTSEVEX0NPVU5UIAkJCTE4MAkJCSO08s3qudi7+tHTyrHKsbzko6i1pc67o7rD66OpDQoNCj5jZmdfZmlsYW1lbnRfZGV0MF90cmlnZ2VyX2xldmVsCTAJCQkjRTC2z8HPvOyy4r3Tv9q1xLSlt6K158a9xeTWwygxOrjftefGvbSlt6I7MDq1zbXnxr20pbeiKQ0KPmNmZ19maWxhbWVudF9kZXQxX3RyaWdnZXJfbGV2ZWwJMAkJCSNFMbbPwc+87LLivdO/2rXEtKW3orXnxr3F5NbDKDE6uN+158a9tKW3ojswOrXNtefGvbSlt6IpDQoNCj5jZmdfZmlsYW1lbnRfbG9hZF9sZW5ndGgJCTEwMAkJCSMiu7vBzyK9+MHPtcSzpLbIDQo+Y2ZnX2ZpbGFtZW50X2xvYWRfc3BlZWQJCTgwMAkJCSMiu7vBzyK9+MHPy9m2yMXk1sMobW0vbWluKQ0KPmNmZ19maWxhbWVudF9sb2FkX2xpbWl0X3RlbXBlcmF0dXJlCTIwMAkJCSMiu7vBzyK9+MHP1+61zc/e1sbOwrbIxeTWww0KDQo+Y2ZnX2ZpbGFtZW50X3VubG9hZF9sZW5ndGgJCTEwMAkJCSMiu7vBzyLNy8HPtcSzpLbIDQo+Y2ZnX2ZpbGFtZW50X3VubG9hZF9zcGVlZAkJODAwCQkJIyK7u8HPIs3Lwc/L2bbIxeTWwyhtbS9taW4pDQo+Y2ZnX2ZpbGFtZW50X3VubG9hZF9saW1pdF90ZW1wZXJhdHVyZQkyMDAJCQkjIru7wc8izcvBz9futc3P3tbGzsK2yMXk1sMNCg0KIz09PT09PT09PT09PT09PT09PT09PT09PT09PSC198a9sLTFpcXk1sMgID09PT09PT09PT09PT09PT09PT09PT09PT09PT09DQoNCj5jZmdfbGV2ZWxpbmdfbW9kZQkJCTEJCQkjtffGvcSjyr3F5NbDobYxOtfUtq+198a9o7swOsrWtq+198a9obcNCg0KIz09PT09PT09PT09PT09PT09PT09PT09PT09PSDK1ravtffGvSA9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09DQoNCj5jZmdfcG9pbnRfbnVtYmVyCQkJNQkJCSPK1ravtffGvbXEuPbK/Toov8nJ6DMsNCw1uPa14ykNCg0KPmNmZ19wb2ludDE6NTAsNTAJCQkJCQkNCj5jZmdfcG9pbnQyOjE4MCw1MA0KPmNmZ19wb2ludDM6MTgwLDE4MAkJCQkJCSPK1ravtffGvcqxtcQ1uPa147XEzrvWw9f4seoNCj5jZmdfcG9pbnQ0OjUwLDE4MA0KPmNmZ19wb2ludDU6MTAwLDEwMA0KDQojPT09PT09PT09PT09PT09PT09PT09PT09PT0g19S2r7X3xr0gPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0NCg0KPmNmZ19hdXRvX2xldmVsaW5nX2NtZDpHMjg7RzI5Ow0KDQojPT09PT09PT09PT09PT09PT09PdPv0dTJ6NbDPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09DQo+Y2ZnX2xhbmd1YWdlX2FkanVzdF90eXBlCQkxCSPT79HUx9C7u7e9yr3F5NbDKDE6xsHEu7C0xaXH0Lu70+/R1CwwOsXk1sPOxLz+0aHP7sfQu7vT79HUKS4NCg0KPmNmZ19sYW5ndWFnZV90eXBlCQkJMgkj0+/R1CgxOrzyzOXW0M7EOzI6t7HM5dbQzsQ7MzrTos7EOzQ6tu3T7zs1Os73sODRwNPvLDY6t6jT7yw3OtLitPPA+9PvKaOsDQoJCQkJCQkjtMvF5NbD1rvT0NTaY2ZnX211bHRpcGxlX2xhbmd1YWdlyejWw86qMMqx09DQpy4NCiM9PT09PT09PT09PT09PT09PT3X1Lao0uW5psTcsLTFpbao1sY9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0NCiPJ6NbDvefD5tfUtqjS5bmmxNwxDQo+c2V0bWVudV9mdW5jMV9kaXNwbGF5CQkxCQkjMTrP1Mq+sLTFpaOsMDqyu8/Uyr6wtMWlDQoNCiPDv8z11rjB7rHY0OvTw7fWusUiOyK49L+qDQo+c2V0bWVudV9mdW5jMTpNODQ7DQoNCj5tb3JlaXRlbV9waWNfY250CQk3CQkjIrj8tuAisLTFpcr9wb8NCg0KI7C0xaUxfrC0xaU3tqjWxta4we4NCiPDv8z11rjB7rHY0OvTw7fWusUiOyK49L+qDQojw7+49rC0xaXJ6NbD1rjB7tfutPOx2NDr0KHT2jIwMNfWvdoNCj5tb3JlaXRlbV9idXR0b24xX2NtZDpHMjggWDA7RzI4IFkwO0cyOCBaMDsNCg0KPm1vcmVpdGVtX2J1dHRvbjJfY21kOkcyOCBYMDtHMjggWTA7RzI4IFowOw0KDQo+bW9yZWl0ZW1fYnV0dG9uM19jbWQ6RzI4IFgwO0cyOCBZMDtHMjggWjA7DQoNCj5tb3JlaXRlbV9idXR0b240X2NtZDpHMjggWDA7RzI4IFkwO0cyOCBaMDsNCg0KPm1vcmVpdGVtX2J1dHRvbjVfY21kOkcyOCBYMDtHMjggWTA7RzI4IFowOw0KDQo+bW9yZWl0ZW1fYnV0dG9uNl9jbWQ6RzI4IFgwO0cyOCBZMDtHMjggWjA7DQoNCj5tb3JlaXRlbV9idXR0b243X2NtZDpHMjggWDA7RzI4IFkwO0cyOCBaMDsNCg0KI7Ty06G958PmIrj8tuAisLTFpcr9wb8NCj5tb3JlZnVuY19jbnQJCQk3DQoNCiOwtMWlMX6wtMWlNrmmxNzF5NbDDQo+bW9yZWZ1bmMxX2NtZDpHMjg7DQo+bW9yZWZ1bmMyX2NtZDpHMjg7DQo+bW9yZWZ1bmMzX2NtZDpHMjg7DQo+bW9yZWZ1bmM0X2NtZDpHMjg7DQo+bW9yZWZ1bmM1X2NtZDpHMjg7DQo+bW9yZWZ1bmM2X2NtZDpHMjg7DQo+bW9yZWZ1bmM3X2NtZDpHMjg7DQoNCiMtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tDQojIyMjIyMjIyAgz9TKvtCnufu2qNbGo6iwtLz80+tMT0dPtqjWxsfrv7TLtcP3yumjqSAjIyMjIyMjIyMjDQoNCj5jZmdfYmFja2dyb3VuZF9jb2xvcgkJMHgxQTFBMUEJI8bBxLuxs76wyasNCj5jZmdfdGl0bGVfY29sb3IJCTB4RkZGRkZGCSOx6szizsTX1g0KPmNmZ19idG5fYmtjb2xvcgkJMHgxQTFBMUEJI82o08OwtMWlsbO+sMmrDQo+Y2ZnX2J0bl90ZXh0Y29sb3IJCTB4RkZGRkZGCSPNqNPDsLTFpc7E19bR1cmrDQo+Y2ZnX2JhY2tfYnRuX2JrY29sb3IJCTB4ZmY1NDQ5CSMit7W72CK8/LGzvrDJqw0KPmNmZ19iYWNrX2J0bl90ZXh0Y29sb3IJCTB4RkZGRkZGCSMit7W72CK8/NfWzOXR1cmrDQo+Y2ZnX2RpYWxvZ19idG5fYmtjb2xvcgkJMHhmZjU0NDkJI7bUu7C/8rC0xaWxs76wyasNCj5jZmdfZGlhbG9nX2J0bl90ZXh0Y29sb3IJMHhGRkZGRkYJI7bUu7C/8rC0xaXX1szl0dXJqw0KDQo+Y2ZnX2J0bl90ZXh0X29mZnNldAkJMTUJCSOwtMWl19bM5car0sa117HfzrvWwyi1pc67Os/xy9gpDQoNCj5jZmdfc2NyZWVuX2Rpc3BsYXlfbW9kZQkyCQkjxsHEu8rX0rPP1Mq+xKPKvSgwOr6tteTEo8q9o6wxOrzy1LzEo8q9LDI6uLS5xcSjyr0pDQoNCj5jZmdfc2NyZWVuX292ZXJ0dXJuXzE4MAkweDAwCQkjxsHEu7et16oxODCh4ygweDAwOrK7t63XqiwweEVFOret16opDQoNCiM9PT09PT09PT09PT09PT09PT09PT09PT09PT09PSC7+bG+yejWwyA9PT09PT09PT09PT09PT09PT09PT09PT09DQoNCj5NQUNISU5FVFBZRSAgMAkJI7v60M3J6NbDLDA6Q2FydGVzaWFuOyAxOkRFTFRBIDsgMjpDT1JFWFkNCg0KPkhBU19URU1QX0JFRCAxCSAgICAgICAgI7+qxvTIyLSyKDE6v6rG9CwwOr371rkpDQoNCj5FWFRSVURFUlMgICAgMQkJI8Xk1sO8t7P2zbfK/cG/DQoNCiM9PT09Mr34MbP2yejWwz09PT0NCj5TSU5HTEVfTk9aWkxFCQkwICAgICAgICAgICAgICMoMDqyu9ans9Y7MTrWp7PWKQ0KDQo+WjJfU1RFUFBFUl9EUklWRVJTCTAJI8q5xNzLq1q5psTcLAkJMTq/qsb0OyAwOr371rk7DQo+WjJfRU5EU1RPUFMJCTAJI8q5xNxa1uHLq8/ezrs7ICAgCTA6vfvTwzsJMTrG9NPDOw0KPloyX1VTRV9FTkRTVE9QCQkwCSNa1uG12rb+uPbP3s67vdO/2jsgIAkwOrK7yrnTwzsgIDE6Wl9NQVg7CTI6Wl9NSU4NCg0KIyBYWVrW4bXE0NCzzCAotaXOuzptbSkNCj5YX01JTl9QT1MgMA0KPllfTUlOX1BPUyAwDQo+Wl9NSU5fUE9TIDANCj5YX01BWF9QT1MgMjMwDQo+WV9NQVhfUE9TIDIzMA0KPlpfTUFYX1BPUyAyODANCg0KIyDU3c2juvO8t7P2zbfNo9a5zrvWwyxYWcno1sPOqi0xyrFYWdbhsrvSxravDQo+RklMQU1FTlRfQ0hBTkdFX1hfUE9TIDUJICMgWM671sMovvi21Nf4serWtSkNCj5GSUxBTUVOVF9DSEFOR0VfWV9QT1MgNQkgIyBZzrvWwyi++LbU1/ix6ta1KQ0KPkZJTEFNRU5UX0NIQU5HRV9aX0FERCA1CSAjIFrOu9bDKM/gttTX+LHq1rUpDQoNCiPKudPDy6vNt8qxo6y12rb+uPa8t7P2zbfT67Xa0ru49ry3s/a1xFhZxqvSxta1KLXatv649ry3s/bNt7+/vfzP3s67KS4gDQo+SE9URU5EX09GRlNFVF9YIAktMjAuMDAgCQkjeNbhxqvSxii1pc67Om1tKSANCj5IT1RFTkRfT0ZGU0VUX1kgCS01LjAwICAJCSN51uHGq9LGKLWlzrs6bW0pIA0KIz09PT09PT09PT09PT09PT09PT09PT09PT09PT09PSCyvb34tee7+sno1sMgPT09PT09PT09PT09PT09PT09PT09PT09PT09PQ0KI7Xnu/q3vc/yxeTWwy4NCj5JTlZFUlRfWF9ESVIgCSAgICAgICAgICAgICAgICAxCQ0KPklOVkVSVF9ZX0RJUiAJICAgICAgICAgICAgICAgIDENCj5JTlZFUlRfWl9ESVIgICAgICAgICAgICAgICAgCTENCj5JTlZFUlRfRTBfRElSICAgICAgICAgICAJMQ0KPklOVkVSVF9FMV9ESVIgICAgICAgICAgIAkwDQoNCiPSxravss7K/cno1sMNCj5ERUZBVUxUX1hfU1RFUFNfUEVSX1VOSVQJMTYwCSNY1uHErMjPwvaz5SAoc3RlcHMvbW0pCQ0KPkRFRkFVTFRfWV9TVEVQU19QRVJfVU5JVAkxNjAJI1nW4cSsyM/C9rPlIChzdGVwcy9tbSkJDQo+REVGQVVMVF9aX1NURVBTX1BFUl9VTklUCTQwMAkjWtbhxKzIz8L2s+UgKHN0ZXBzL21tKQkNCj5ERUZBVUxUX0UwX1NURVBTX1BFUl9VTklUCTQwNQkjRdbhxKzIz8L2s+UgKHN0ZXBzL21tKQkNCj5ERUZBVUxUX0UxX1NURVBTX1BFUl9VTklUCTkwCSNF1uHErMjPwvaz5SAoc3RlcHMvbW0pCQ0KDQo+REVGQVVMVF9YX01BWF9GRUVEUkFURQkJMjAwCSNY1uHErMjPy9m2yCAobW0vcykJCQ0KPkRFRkFVTFRfWV9NQVhfRkVFRFJBVEUJCTIwMAkjWdbhxKzIz8vZtsggKG1tL3MpCQkNCj5ERUZBVUxUX1pfTUFYX0ZFRURSQVRFCQk0CSNa1uHErMjPy9m2yCAobW0vcykJCQ0KPkRFRkFVTFRfRTBfTUFYX0ZFRURSQVRFCTcwCSNF1uHErMjPy9m2yCAobW0vcykJCQ0KPkRFRkFVTFRfRTFfTUFYX0ZFRURSQVRFCTcwCSNF1uHErMjPy9m2yCAobW0vcykJDQoNCj5ERUZBVUxUX1hfTUFYX0FDQ0VMRVJBVElPTgkxMDAwCSNY1uHErMjP1+6087zTy9m2yCAoY2hhbmdlL3MpIGNoYW5nZSA9IG1tL3MNCj5ERUZBVUxUX1lfTUFYX0FDQ0VMRVJBVElPTgkxMDAwCSNZ1uHErMjP1+6087zTy9m2yCAoY2hhbmdlL3MpIGNoYW5nZSA9IG1tL3MNCj5ERUZBVUxUX1pfTUFYX0FDQ0VMRVJBVElPTgkxMDAJI1rW4cSsyM/X7rTzvNPL2bbIIChjaGFuZ2UvcykgY2hhbmdlID0gbW0vcw0KPkRFRkFVTFRfRTBfTUFYX0FDQ0VMRVJBVElPTgkxMDAwCSNF1uHErMjP1+6087zTy9m2yCAoY2hhbmdlL3MpIGNoYW5nZSA9IG1tL3MNCj5ERUZBVUxUX0UxX01BWF9BQ0NFTEVSQVRJT04JMTAwMAkjRdbhxKzIz9futPO808vZtsggKGNoYW5nZS9zKSBjaGFuZ2UgPSBtbS9zDQoNCj5ERUZBVUxUX0FDQ0VMRVJBVElPTgkJMTAwMAkjWCxZLFosRSC08tOhyrG1xMSsyM+808vZtsgJCQ0KPkRFRkFVTFRfUkVUUkFDVF9BQ0NFTEVSQVRJT04JMTAwMAkjWCxZLFosRSC72LPpxKzIz7zTy9m2yAkJDQo+REVGQVVMVF9UUkFWRUxfQUNDRUxFUkFUSU9OCTEwMDAJI1gsWSxaILfHtPLTocqxtcTErMjPvNPL2bbICQ0KPkRFRkFVTFRfTUlOSU1VTUZFRURSQVRFCTAuMAkjxKzIz9fu0KHL2bbICQkJCQkJDQo+REVGQVVMVF9NSU5TRUdNRU5UVElNRQkJMjAwMDAJI7u6tOa/1cqxo6zSu7j20sa2r8v50Oi1xNfu0KHKsbzkKLWlzrttcykuIA0KPkRFRkFVTFRfTUlOVFJBVkVMRkVFRFJBVEUJMC4wCSMJCQ0KDQo+REVGQVVMVF9YSkVSSyAJCQkyMC4wCSPErMjPWNbhIEplcmsgKG1tL3MpCQ0KPkRFRkFVTFRfWUpFUksgCQkJMjAuMAkjxKzIz1nW4SBKZXJrIChtbS9zKQkNCj5ERUZBVUxUX1pKRVJLIAkJCTAuNAkjxKzIz1rW4SBKZXJrIChtbS9zKQkNCj5ERUZBVUxUX0VKRVJLIAkJCTUuMAkjxKzIz0XW4SBKZXJrIChtbS9zKQkNCg0KI0ZvciBJbnZlcnRpbmcgU3RlcHBlciBFbmFibGUgUGlucyAgKDA6TG93LDE6SGlnaCkNCj5YX0VOQUJMRV9PTgkJMA0KPllfRU5BQkxFX09OCQkwDQo+Wl9FTkFCTEVfT04JCTANCj5FX0VOQUJMRV9PTgkJMA0KDQo+UFVMU0VfREVMQVkJCTUJCSPC9rPlsaOz1sqxvOSjqLWlzrujurv6xvfW3Mbao6kNCg0KIz09PT09PT09PT09PT09PT09PT09PT09PT09PT09IMjIw/TJ6NbDID09PT09PT09PT09PT09PT09PT09PT09PT09PT0NCj5URU1QX1NFTlNPUl8wCQkxCQkjMTogMTAwa8jIw/Sjuy0zIDogTUFYMzE4NTXIyLXnxbwNCg0KPkVYVFJVREVfTUlOVEVNUCAJMTcwCQkjtPLTocqxLLy3s/a7+tfutc3OwrbIKMbwsaO7pNf308MpDQo+SEVBVEVSXzBfTUlOVEVNUAk1CQkjvLez9jDX7tChzsK2yNa1DQo+SEVBVEVSXzBfTUFYVEVNUCAJMjc1CQkjvLez9jDX7rTzzsK2yNa1DQo+SEVBVEVSXzFfTUlOVEVNUAk1CQkjvLez9jHX7tChzsK2yNa1DQo+SEVBVEVSXzFfTUFYVEVNUCAJMjc1CQkjvLez9jHX7rTzzsK2yNa1DQo+QkVEX01BWFRFTVAgCQkxNTAJCSPIyLSy1+60887CtsjWtQ0KPkJFRF9NSU5URU1QCQk1CQkjyMi0stfu0KHOwrbI1rUNCg0KIz09PT09PT09PT09PT09PT09PT09PT09PSDIyMP0saO7pMXk1sMgPT09PT09PT09PT09PT09PT09PT09PT0NCj5USEVSTUFMX1BST1RFQ1RJT05fUEVSSU9EIAkJMTIwICAgICAjtaXOuzrD6zu1sbv6xvfGtbexs/bP1kVycjfKsSy/ycrKtbG807TztbHHsNa1Ow0KPlRIRVJNQUxfUFJPVEVDVElPTl9IWVNURVJFU0lTIAkJNSAgICAgCSO1pc67OqHmDQo+V0FUQ0hfVEVNUF9QRVJJT0QgCQkJMTIwCSO1pc67OsPrO7Wxu/rG98a1t7Gz9s/WRXJyNcqxLL/Jysq1sbzTtPO1scew1rUNCj5XQVRDSF9URU1QX0lOQ1JFQVNFIAkJCTIJI7Wlzrs6oeYNCj5USEVSTUFMX1BST1RFQ1RJT05fQkVEX1BFUklPRCAJCTEyMCAgICAJI7Wlzrs6w+s7tbG7+sb3xrW3sbP2z9ZFcnI3yrEsv8nKyrWxvNO087Wxx7DWtQ0KPlRIRVJNQUxfUFJPVEVDVElPTl9CRURfSFlTVEVSRVNJUyAJNSAJI7Wlzrs6oeYNCj5XQVRDSF9CRURfVEVNUF9QRVJJT0QgCQkJMTIwICAgICAjtaXOuzrD6zu1sbv6xvfGtbexs/bP1kVycjbKsSy/ycrKtbG807TztbHHsNa1DQo+V0FUQ0hfQkVEX1RFTVBfSU5DUkVBU0UgCQkyICAgICAgICO1pc67OqHmDQoNCiMgvLez9s23zsK2yLX3v9iyzsr9yejWwy4NCj5QSURURU1QRQkJCTEJIyDEo8q90aHU8aOsMTpQSUQ7IDA6YmFuZy1iYW5nDQo+REVGQVVMVF9LcAkJCTEwLjA4CSMgUNa1yejWww0KPkRFRkFVTFRfS2kJCQkwLjUxCSMgSda1yejWww0KPkRFRkFVTFRfS2QJCQk0OS44CSMgRNa1yejWww0KDQojyMi0ss7Ctsi197/Yss7K/cno1sMuLg0KPlBJRFRFTVBCRUQJCQkwCSMgxKPKvdGh1PGjrDE6UElEOyAwOmJhbmctYmFuZw0KPkRFRkFVTFRfYmVkS3AJCQkxMC4wMAkjIFDWtcno1sMNCj5ERUZBVUxUX2JlZEtpCQkJMC4wMjMJIyBJ1rXJ6NbDDQo+REVGQVVMVF9iZWRLZAkJCTMwNS40CSMgRNa1yejWww0KDQoNCiM9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0gz97Ou7+qudjJ6NbDID09PT09PT09PT09PT09PT09PT09PT09PT09PQ0KDQo+TUlOX1NPRlRXQVJFX0VORFNUT1BTCSAxICAgICAgICAgICAgICAjIDA6vfvWucjtz97OuzsgIDE6v6rG9Mjtz97Ouy4NCj5NQVhfU09GVFdBUkVfRU5EU1RPUFMgCSAxICAgICAgICAgICAgICAjIDA6vfvWucjtz97OuzsgIDE6v6rG9Mjtz97Ouy4NCg0KIyDF5NbDz97Ou7+qudi1xL3TyOvQxbrFLg0KPlhfTUlOX0VORFNUT1BfSU5WRVJUSU5HIDEJCSMgWF9NSU7P3s67v6q52LOjv6ovs6Ox1dGh1PENCj5ZX01JTl9FTkRTVE9QX0lOVkVSVElORyAxCQkjIFlfTUlOz97Ou7+qudizo7+qL7OjsdXRodTxDQo+Wl9NSU5fRU5EU1RPUF9JTlZFUlRJTkcgMQkJIyBaX01JTs/ezru/qrnYs6O/qi+zo7HV0aHU8Q0KPlhfTUFYX0VORFNUT1BfSU5WRVJUSU5HIDAJCSMgWF9NQVjP3s67v6q52LOjv6ovs6Ox1dGh1PENCj5ZX01BWF9FTkRTVE9QX0lOVkVSVElORyAwCQkjIFlfTUFYz97Ou7+qudizo7+qL7OjsdXRodTxDQo+Wl9NQVhfRU5EU1RPUF9JTlZFUlRJTkcgMQkJIyBaX01BWM/ezru/qrnYs6O/qi+zo7HV0aHU8Q0KPlpfTUlOX1BST0JFX0VORFNUT1BfSU5WRVJUSU5HIDEJIyBaX1BST0JFz97Ou7+qudizo7+qL7OjsdXJ6NbDLg0KDQojINa4w/fP3s67v6q52LvyzL3V67XEyrnTw73Tv9ouDQo+VVNFX1hNSU5fUExVRwkxCQkJIyAxOsq508M7IDA6srvKudPDDQo+VVNFX1lNSU5fUExVRwkxCQkJIyAxOsq508M7IDA6srvKudPDDQo+VVNFX1pNSU5fUExVRwkxCQkJIyAxOsq508M7IDA6srvKudPDDQo+VVNFX1hNQVhfUExVRwkwCQkJIyAxOsq508M7IDA6srvKudPDDQo+VVNFX1lNQVhfUExVRwkwCQkJIyAxOsq508M7IDA6srvKudPDDQo+VVNFX1pNQVhfUExVRwkxCQkJIyAxOsq508M7IDA6srvKudPDDQoNCg0KIz09PT09PT09PT09PT09PT09PT09PT09PT09PT09PSAgu9jB48no1sMgPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09DQoNCj5YX0hPTUVfRElSIC0xCQkJCSMgWNbhu9jB47e9z/I7IDE9TUFYt73P8iwgLTE9TUlOt73P8iA6Wy0xLDFdDQo+WV9IT01FX0RJUiAtMQkJCQkjIFnW4bvYweO3vc/yOyAxPU1BWLe9z/IsIC0xPU1JTre9z/IgOlstMSwxXQ0KPlpfSE9NRV9ESVIgLTEJCQkJIyBa1uG72MHjt73P8jsgMT1NQVi3vc/yLCAtMT1NSU63vc/yIDpbLTEsMV0NCj5IT01JTkdfRkVFRFJBVEVfWFkgMjQwMCAgICAgICAgICAgICAgICAjIFhZ1uG72MHjy9m2yCAobW0vbSkNCj5IT01JTkdfRkVFRFJBVEVfWiAgNjAwICAgICAgICAgICAgICAgICAjIFrW4bvYwePL2bbIIChtbS9tKQ0KPkhPTUVfWV9CRUZPUkVfWAkwICAgICAgIAkjILvYwePKsXh51uG1xMuz0PIsMDogWM/Iu9jB4zsgMTpZz8i72MHjo7sNCg0KDQojPT09PT09PT09PT09PT09PT09PT09PT09PT09PT0gWtbhzL3V68no1sMgPT09PT09PT09PT09PT09PT09PT09PT09PT09PT0NCiPMvdXrvdO/2lotTWluu/JaLU1heC4NCj5aX01JTl9QUk9CRV9QSU5fTU9ERQkJMAkjIDA6srvKudPDOyAxOr3TWl9NSU47IDI6vdNaTUFYDQoNCj5CTFRPVUNICQkJMQkjIDA6vfvTw0JMVE9VQ0g7IDE6xvTTw0JMVE9VQ0gNCg0KPlpfUFJPQkVfT0ZGU0VUX0ZST01fRVhUUlVERVIJMAkjIFogxqvSxjogLWJlbG93ICthYm92ZSAgW3RoZSBub3p6bGVdCQkNCj5YX1BST0JFX09GRlNFVF9GUk9NX0VYVFJVREVSCTAJIyBYIMar0sY6IC1sZWZ0ICArcmlnaHQgIFtvZiB0aGUgbm96emxlXQ0KPllfUFJPQkVfT0ZGU0VUX0ZST01fRVhUUlVERVIJMAkjIFkgxqvSxjogLWZyb250ICtiZWhpbmQgW3RoZSBub3p6bGVdDQo+WFlfUFJPQkVfU1BFRUQgCQk0MDAwCSMgzL3V61hZ1uHSxravy9m2yCAobW0vbSkgDQo+Wl9QUk9CRV9TUEVFRF9GQVNUIAkJNjAwCSMgU3BlZWQgZm9yIHRoZSBmaXJzdCBhcHByb2FjaCB3aGVuIGRvdWJsZS1wcm9iaW5nICh3aXRoIFBST0JFX0RPVUJMRV9UT1VDSCkNCj5aX1BST0JFX1NQRUVEX1NMT1cgCQkzMDAJIyBTcGVlZCBmb3IgdGhlICJhY2N1cmF0ZSIgcHJvYmUgb2YgZWFjaCBwb2ludA0KDQo+Wl9TQUZFX0hPTUlORwkJCTEJIyAwOrK7yrnE3KOsMaO6yrnE3KOssdzD4rvYwePKscy91evU2sjItLINCg0KIz09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0gyMi0srX3xr3J6NbDID09PT09PT09PT09PT09PT09PT09PT09PT09PT09PQ0KDQo+QkVEX0xFVkVMSU5HX01FVEhPRCAJCTUJIyAwOrK7yrnTw7X3xr07IDM6tuC149fUtq+198a9OyA1OsrWtq/N+LjxtffGvQkNCg0KPkdSSURfTUFYX1BPSU5UU19YIAkJMwkjIHjW4be9yr2198a9tePK/S4gPD0gMTUNCj5HUklEX01BWF9QT0lOVFNfWSAJCTMJIyB51uG3vc/ytffGvbXjyv0uIDw9IDE1CQ0KPlpfQ0xFQVJBTkNFX0RFUExPWV9QUk9CRQkyMAkjIFrW4cynxvAvt8XPwrXEvuDA6y4+IDANCj5aX0NMRUFSQU5DRV9CRVRXRUVOX1BST0JFUwkyMAkjIFrW4dTawb249rX3xr2147XEtcTSxravuN+2yC4gPiAwDQoNCiMgyejWw8y91evE3Lm7tb2078jItLK1xLHfvee+4MDrLg0KPkxFRlRfUFJPQkVfQkVEX1BPU0lUSU9OIAkzMAkNCj5SSUdIVF9QUk9CRV9CRURfUE9TSVRJT04gCTE4MA0KPkZST05UX1BST0JFX0JFRF9QT1NJVElPTiAJMzAJDQo+QkFDS19QUk9CRV9CRURfUE9TSVRJT04gCTE4MA0KDQo+TUVTSF9JTlNFVAkJCTIwCSMgTUVTSF9CRURfTEVWRUxJTke198a9xKPKvc/Csd+9577gwOu3ts6nDQoNCg0KIz09PT09PT09PT09PT09PT09PT09PT09PT09PT09PSBEZWx0Ybv60M3J6NbDID09PT09PT09PT09PT09PT09PT09PT09PT09PT09DQo+REVMVEFfU0VHTUVOVFNfUEVSX1NFQ09ORAk0MCAgICAgICMtLWRlZmF1bHQNCj5ERUxUQV9ESUFHT05BTF9ST0QJCTM0Ni43NQkjQ2VudGVyLXRvLWNlbnRlciBkaXN0YW5jZSBvZiB0aGUgaG9sZXMgaW4gdGhlIGRpYWdvbmFsIHB1c2ggcm9kcy4JDQo+REVMVEFfU01PT1RIX1JPRF9PRkZTRVQJMjExLjUJI0hvcml6b250YWwgb2Zmc2V0IGZyb20gbWlkZGxlIG9mIHByaW50ZXIgdG8gc21vb3RoIHJvZCBjZW50ZXIuDQo+REVMVEFfRUZGRUNUT1JfT0ZGU0VUCQkyOAkjSG9yaXpvbnRhbCBvZmZzZXQgb2YgdGhlIHVuaXZlcnNhbCBqb2ludHMgb24gdGhlIGVuZCBlZmZlY3Rvci4NCj5ERUxUQV9DQVJSSUFHRV9PRkZTRVQJCTE0LjUJI0hvcml6b250YWwgb2Zmc2V0IG9mIHRoZSB1bml2ZXJzYWwgam9pbnRzIG9uIHRoZSBjYXJyaWFnZXMuDQo+REVMVEFfUkFESVVTCQkJMTY5CSNIb3Jpem9udGFsIGRpc3RhbmNlIGJyaWRnZWQgYnkgZGlhZ29uYWwgcHVzaCByb2RzIHdoZW4gZWZmZWN0b3IgaXMgY2VudGVyZWQuCQ0KPkRFTFRBX0hFSUdIVAkJCTMwMgkjaGVpZ2h0IGZyb20gej0wLjAwIHRvIGhvbWUgcG9zaXRpb24NCj5ERUxUQV9QUklOVEFCTEVfUkFESVVTCQkxMjUJI1ByaW50IHN1cmZhY2UgZGlhbWV0ZXIvMiBtaW51cyB1bnJlYWNoYWJsZSBzcGFjZSAoYXZvaWQgY29sbGlzaW9ucyB3aXRoIHZlcnRpY2FsIHRvd2VycykuDQo+REVMVEFfQ0FMSUJSQVRJT05fUkFESVVTCTEwMAkjc2V0IHRoZSByYWRpdXMgZm9yIHRoZSBjYWxpYnJhdGlvbiBwcm9iZSBwb2ludHMgLSBtYXggMC44ICogREVMVEFfUFJJTlRBQkxFX1JBRElVUyANCg0KDQojPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09IFdpZmkgyejWwyA9PT09PT09PT09PT09PT09PT09PT09PT09PT09PQ0KPkNGR19XSUZJX01PREUJCQkwCQkJI3dpZmkgxKPKvSgwOnN0YTsxOmFwKQ0KPkNGR19XSUZJX0FQX05BTUUJCVdpRml0ZXN0CQkjd2lmaSDD+7PGDQo+Q0ZHX1dJRklfS0VZX0NPREUJCW1ha2VyYmFzZQkJI3dpZmkgw9zC6w0KDQo+Q0ZHX0NMT1VEX0VOQUJMRQkJMQkJCSPUxrf+zvHKucTcKDE6yrnE3KOsMDq9+9a5KQ0KPkNGR19XSUZJX0NMT1VEX0hPU1QJCXd3dy5iYWl6aG9uZ3l1bi5jbgkj1Ma3/s7xwbS90w0KPkNGR19DTE9VRF9QT1JUCQkJMTAwODYJCQkj1Ma3/s7xtsu/2g0KDQo+V0lTSV9MSVNUX1NDQU4gICAgICAgICAgICAgICAgIDEgICAgICAgICAgICAgICAgICAgICAgICPKx7fxyrnTw3dpZmnB0LHtyajD6KOoMaO6yrnTw6OsMKO6vfvWuaOpDQoNCiOyu8/Uyr53aWZpsLTFpSAgMDrP1Mq+V2lGabC0xaUgMaO6srvP1Mq+DQo+RElTQUJMRV9XSUZJCQkwDQoNCiO52NPa0MXPog0KPmFib3V0X3R5cGU6Um9iaW5fbmFubyB2MS4zDQo+YWJvdXRfdmVyc2lvbjpCMDItVjIuMC4zLTAxNzIyDQo+YWJvdXRfY29tcGFueToNCj5hYm91dF9lbWFpbDoNCg0KI9TdzaMvu9a4tLy3s/bBv8Xk1sOjqLWlzrujum1to6kNCj5QQVVTRV9VTkxPQURfTEVOICAgLTMNCj5SRVNVTUVfTE9BRF9MRU4gICAgMTANCg0KI9TdzaMvu9a4tLy3s/bU9rzTsNm31rHIo6zOqjDKsbjDz+6yu8bw1/fTw6OotaXOu6O6JaOpDQo+UkVTVU1FX1NQRUVEICAgIDgwDQoNCiO7vdDRxKPKvcXk1sMNCj5jZmdfU3RhbmRieV9tb2RlCQkwCQkJI8rHt/G/qsb0u73Q0bmmxNyjqDCjurnYsdWjrDGjur+qxvSjqQ0KPmNmZ19TdGFuZGJ5X2dhcF90aW1lICAgICAgICAgICA2MDAgICAgICAgICAgICAgICAgICAgICAjyejWw734yOvQ3cPfyrG85KOotaXOu6O6w+ujqQ0KDQo+TUFDSElORV9QQVJBTUVURVIJCTEJCQkjyse38cq508PU2s/ftfeyzrmmxNyjqDCjurK7yrnTw6OsMaO6yrnTw6OpDQoNCiNlbmQu";
+// anahtar: [ad, açıklama, seçenekler, riskli]
+const YN="0:Kapalı|1:Açık", DIR="0:Normal (0)|1:Ters (1)", END="0:0|1:1", USE="0:Kullanılmıyor|1:Kullanılıyor", HD="-1:MIN yönü|1:MAX yönü";
+const S=[];
+function sec(t){S.push({t,k:[]})}
+function a(k,n,d,o,r){S[S.length-1].k.push(k);M[k]=[n,d,o,r]}
+const M={};
+sec("Güç, filament ve malzeme değişimi");
+a("cfg_insert_det_module","Elektrik kesintisi modülü","Takılı modül türü.","0:MKS PWC (0)|1:MKS 220 DET (1)|2:MKS UPS (2)");
+a("cfg_have_ups_device","UPS var mı","Yazıcıda UPS güç kaynağı bulunuyor mu.",YN);
+a("cfg_print_over_auto_close","Baskı bitince kapan","Otomatik kapanma modülü gerektirir.",YN);
+a("PRINT_FINISHED_COUNT","Kapanma gecikmesi (sn)","Baskı bittikten kaç saniye sonra kapanacağı.");
+a("cfg_filament_det0_trigger_level","E0 filament sensörü seviyesi","Filament bitti sinyalinin seviyesi.","0:Düşük seviyede tetikler|1:Yüksek seviyede tetikler");
+a("cfg_filament_det1_trigger_level","E1 filament sensörü seviyesi","İkinci sensör için tetikleme seviyesi.","0:Düşük seviyede tetikler|1:Yüksek seviyede tetikler");
+a("cfg_filament_load_length","Filament yükleme boyu (mm)","Değişim ekranında ileri sürülen uzunluk.");
+a("cfg_filament_load_speed","Yükleme hızı (mm/dk)","Filament sürme hızı.");
+a("cfg_filament_load_limit_temperature","Yükleme en düşük sıcaklık (°C)","Bu sıcaklığın altında yükleme yapılmaz.");
+a("cfg_filament_unload_length","Filament çıkarma boyu (mm)","Geri çekilen uzunluk.");
+a("cfg_filament_unload_speed","Çıkarma hızı (mm/dk)","Geri çekme hızı.");
+a("cfg_filament_unload_limit_temperature","Çıkarma en düşük sıcaklık (°C)","Bu sıcaklığın altında çıkarma yapılmaz.");
+sec("Tabla tesviyesi (düzleme)");
+a("cfg_leveling_mode","Tesviye düğmesi modu","Ekrandaki tesviye düğmesi ne yapsın.","0:Manuel|1:Otomatik");
+a("cfg_point_number","Manuel nokta sayısı","3, 4 veya 5 nokta.","3:3|4:4|5:5");
+for(let i=1;i<=5;i++)a("cfg_point"+i,i+". manuel nokta (X,Y)","Manuel tesviyede nozulun gideceği konum, mm.");
+a("cfg_auto_leveling_cmd","Otomatik tesviye komutu","Komutlar ; ile ayrılır. G28 sıfırlar, G29 ölçer.");
+sec("Dil ve ekran düğmeleri");
+a("cfg_language_adjust_type","Dil değiştirme yöntemi","Dil ekrandan mı bu dosyadan mı seçilsin.","0:Bu dosyadan|1:Ekrandaki düğmeden");
+a("cfg_language_type","Dil","Orijinal nota göre yalnızca çoklu dil kapalıyken etkilidir. Listede Türkçe yok.","1:Basit Çince|2:Geleneksel Çince|3:İngilizce|4:Rusça|5:İspanyolca|6:Fransızca|7:İtalyanca");
+a("setmenu_func1_display","Ayar menüsü özel düğmesi","Düğme görünsün mü.",YN);
+a("setmenu_func1","Özel düğme komutu","M84 motorları serbest bırakır.");
+a("moreitem_pic_cnt","Daha fazla menüsü düğme sayısı","0 ile 7 arası.");
+for(let i=1;i<=7;i++)a("moreitem_button"+i+"_cmd","Daha fazla: "+i+". düğme","G-code komutları ; ile ayrılır, 200 bayttan kısa olmalı.");
+a("morefunc_cnt","Baskı ekranı ek düğme sayısı","0 ile 7 arası.");
+for(let i=1;i<=7;i++)a("morefunc"+i+"_cmd","Baskı ekranı: "+i+". düğme","Baskı sırasında çalışır. Sıfırlama (G28) baskıyı bozabilir.");
+sec("Görünüm");
+[["cfg_background_color","Arka plan rengi"],["cfg_title_color","Başlık rengi"],["cfg_btn_bkcolor","Düğme rengi"],["cfg_btn_textcolor","Düğme yazı rengi"],["cfg_back_btn_bkcolor","Geri düğmesi rengi"],["cfg_back_btn_textcolor","Geri düğmesi yazı rengi"],["cfg_dialog_btn_bkcolor","İletişim kutusu düğme rengi"],["cfg_dialog_btn_textcolor","İletişim kutusu yazı rengi"]].forEach(x=>a(x[0],x[1],"Onaltılık RGB, ör. 0xFF5449.","color"));
+a("cfg_btn_text_offset","Düğme yazısı yüksekliği (px)","Yazının alt kenara uzaklığı.");
+a("cfg_screen_display_mode","Ana ekran görünümü","Açılış ekranı tasarımı.","0:Klasik|1:Sade|2:Retro");
+a("cfg_screen_overturn_180","Ekranı 180° çevir","Ekran ters takılıysa kullanılır.","0x00:Çevirme|0xEE:Çevir");
+sec("Makine ölçüleri ve temel yapı");
+a("MACHINETPYE","Makine tipi","Bluer v3 için Kartezyen kalmalı. (Anahtar adı firmware'de böyle yazılır.)","0:Kartezyen|1:Delta|2:CoreXY",1);
+a("HAS_TEMP_BED","Isıtmalı tabla","Tabla ısıtıcısı etkin mi.",YN,1);
+a("EXTRUDERS","Ekstruder sayısı","Takılı ekstruder adedi.",null,1);
+a("SINGLE_NOZZLE","2 giriş 1 nozul","İki filament, tek nozul düzeni.",YN);
+a("Z2_STEPPER_DRIVERS","Çift Z motoru","İkinci Z sürücüsü.",YN,1);
+a("Z2_ENDSTOPS","Çift Z limit anahtarı","İki ayrı Z anahtarı.",YN,1);
+a("Z2_USE_ENDSTOP","İkinci Z anahtarı girişi","Kullanılan bağlantı.","0:Kullanılmıyor|1:Z_MAX|2:Z_MIN",1);
+for(const x of "XYZ"){a(x+"_MIN_POS",x+" en küçük konum (mm)","Hareket alanının alt sınırı.",null,1)}
+for(const x of "XYZ"){a(x+"_MAX_POS",x+" hareket boyu (mm)","Hareket alanının üst sınırı. Büyütürsen eksen çarpabilir.",null,1)}
+a("FILAMENT_CHANGE_X_POS","Duraklatmada X konumu","Duraklayınca kafanın gideceği X. -1 ise hareket etmez.");
+a("FILAMENT_CHANGE_Y_POS","Duraklatmada Y konumu","-1 ise hareket etmez.");
+a("FILAMENT_CHANGE_Z_ADD","Duraklatmada Z yükselme (mm)","Mevcut yüksekliğe eklenir.");
+a("HOTEND_OFFSET_X","2. nozul X ofseti","Yalnızca çift kafada kullanılır.");
+a("HOTEND_OFFSET_Y","2. nozul Y ofseti","Yalnızca çift kafada kullanılır.");
+sec("Motorlar ve hareket");
+for(const x of ["X","Y","Z","E0","E1"])a("INVERT_"+x+"_DIR",x+" motor yönü","Eksen ters yönde hareket ediyorsa değiştirilir.",DIR,1);
+for(const x of ["X","Y","Z","E0","E1"])a("DEFAULT_"+x+"_STEPS_PER_UNIT",x+" adım/mm",x=="E0"?"Ekstruder kalibrasyonu: yeni = eski × istenen boy ÷ gerçekte çıkan boy.":"1 mm hareket için motor adımı. Donanım değişmediyse dokunma.",null,1);
+for(const x of ["X","Y","Z","E0","E1"])a("DEFAULT_"+x+"_MAX_FEEDRATE",x+" en yüksek hız (mm/sn)","Eksenin hız sınırı.");
+for(const x of ["X","Y","Z","E0","E1"])a("DEFAULT_"+x+"_MAX_ACCELERATION",x+" en yüksek ivme (mm/sn²)","Eksenin ivme sınırı.");
+a("DEFAULT_ACCELERATION","Baskı ivmesi (mm/sn²)","Düşük değer titreşim izlerini azaltır, baskı uzar.");
+a("DEFAULT_RETRACT_ACCELERATION","Geri çekme ivmesi (mm/sn²)","Retraction sırasındaki ivme.");
+a("DEFAULT_TRAVEL_ACCELERATION","Boş hareket ivmesi (mm/sn²)","Baskı yapmadan taşınırken.");
+a("DEFAULT_MINIMUMFEEDRATE","En düşük baskı hızı","Genelde 0.");
+a("DEFAULT_MINSEGMENTTIME","En kısa parça süresi","Tampon azaldığında bir hareketin en az süresi.");
+a("DEFAULT_MINTRAVELFEEDRATE","En düşük boş hareket hızı","Genelde 0.");
+for(const x of "XYZE")a("DEFAULT_"+x+"JERK",x+" jerk (mm/sn)","Durmadan yapılabilen ani hız değişimi. Yüksekse titreşim artar.");
+for(const x of "XYZE")a(x+"_ENABLE_ON",x+" sürücü etkin sinyali","Sürücü donanımına bağlıdır.",END,1);
+a("PULSE_DELAY","Adım darbesi süresi","Makine çevrimi cinsinden.",null,1);
+sec("Sıcaklık ve güvenlik");
+a("TEMP_SENSOR_0","Nozul sıcaklık sensörü","Sensör tipi yanlışsa okunan sıcaklık yanlış olur.","1:100k termistör|-3:MAX31855 termokupl",1);
+a("EXTRUDE_MINTEMP","Ekstrüzyon en düşük sıcaklık (°C)","Soğuk nozulda filament itmeyi engeller.",null,1);
+a("HEATER_0_MINTEMP","Nozul alt hata sınırı (°C)","Altında sensör arızası sayılır.",null,1);
+a("HEATER_0_MAXTEMP","Nozul üst sınırı (°C)","Aşılırsa yazıcı durur. Donanımın dayanımını geçme.",null,1);
+a("HEATER_1_MINTEMP","2. nozul alt sınırı (°C)","Çift kafa için.",null,1);
+a("HEATER_1_MAXTEMP","2. nozul üst sınırı (°C)","Çift kafa için.",null,1);
+a("BED_MAXTEMP","Tabla üst sınırı (°C)","Aşılırsa yazıcı durur.",null,1);
+a("BED_MINTEMP","Tabla alt sınırı (°C)","Altında sensör arızası sayılır.",null,1);
+a("THERMAL_PROTECTION_PERIOD","Nozul kaçak koruma süresi (sn)","Err7 sık çıkıyorsa biraz artırılabilir.",null,1);
+a("THERMAL_PROTECTION_HYSTERESIS","Nozul koruma toleransı (°C)","İzin verilen sapma.",null,1);
+a("WATCH_TEMP_PERIOD","Nozul ısınma izleme süresi (sn)","Err5 için.",null,1);
+a("WATCH_TEMP_INCREASE","Nozul beklenen artış (°C)","Bu süre içinde en az bu kadar ısınmalı.",null,1);
+a("THERMAL_PROTECTION_BED_PERIOD","Tabla kaçak koruma süresi (sn)","Tabla koruması için süre.",null,1);
+a("THERMAL_PROTECTION_BED_HYSTERESIS","Tabla koruma toleransı (°C)","İzin verilen sapma.",null,1);
+a("WATCH_BED_TEMP_PERIOD","Tabla ısınma izleme süresi (sn)","Err6 için.",null,1);
+a("WATCH_BED_TEMP_INCREASE","Tabla beklenen artış (°C)","Bu süre içinde en az bu kadar ısınmalı.",null,1);
+a("PIDTEMPE","Nozul kontrol yöntemi","PID daha kararlı tutar.","0:Aç-kapa (bang-bang)|1:PID",1);
+a("DEFAULT_Kp","Nozul PID P","M303 ile ölçülen değer.");a("DEFAULT_Ki","Nozul PID I","M303 ile ölçülen değer.");a("DEFAULT_Kd","Nozul PID D","M303 ile ölçülen değer.");
+a("PIDTEMPBED","Tabla kontrol yöntemi","Aç-kapa modunda tabla PID değerleri kullanılmaz.","0:Aç-kapa (bang-bang)|1:PID",1);
+a("DEFAULT_bedKp","Tabla PID P","Tabla PID açıksa kullanılır.");a("DEFAULT_bedKi","Tabla PID I","Tabla PID açıksa kullanılır.");a("DEFAULT_bedKd","Tabla PID D","Tabla PID açıksa kullanılır.");
+sec("Limit anahtarları ve sıfırlama");
+a("MIN_SOFTWARE_ENDSTOPS","Yazılımsal alt sınır","Alt sınırın altına hareketi engeller.",YN,1);
+a("MAX_SOFTWARE_ENDSTOPS","Yazılımsal üst sınır","Üst sınırın üstüne hareketi engeller.",YN,1);
+for(const x of ["X_MIN","Y_MIN","Z_MIN","X_MAX","Y_MAX","Z_MAX","Z_MIN_PROBE"])a(x+"_ENDSTOP_INVERTING",x+" sinyal tersleme","Anahtarın normalde açık/kapalı oluşuna göre.",END,1);
+for(const x of ["XMIN","YMIN","ZMIN","XMAX","YMAX","ZMAX"])a("USE_"+x+"_PLUG",x+" girişi","Bu limit girişi bağlı mı.",USE,1);
+for(const x of "XYZ")a(x+"_HOME_DIR",x+" sıfırlama yönü","Sıfırlarken gidilen taraf.",HD,1);
+a("HOMING_FEEDRATE_XY","X/Y sıfırlama hızı (mm/dk)","Sıfırlama hızı.");
+a("HOMING_FEEDRATE_Z","Z sıfırlama hızı (mm/dk)","Sıfırlama hızı.");
+a("HOME_Y_BEFORE_X","Sıfırlama sırası","Önce hangi eksen.","0:Önce X|1:Önce Y");
+sec("Z probu ve tabla ağı");
+a("Z_MIN_PROBE_PIN_MODE","Prob bağlantısı","Probun bağlı olduğu giriş.","0:Kullanılmıyor|1:Z_MIN|2:Z_MAX",1);
+a("BLTOUCH","BLTouch","BLTouch veya uyumlu prob etkin mi.",YN,1);
+a("Z_PROBE_OFFSET_FROM_EXTRUDER","Prob Z ofseti (mm)","Nozula göre: eksi aşağı, artı yukarı.",null,1);
+a("X_PROBE_OFFSET_FROM_EXTRUDER","Prob X ofseti (mm)","Eksi sol, artı sağ.",null,1);
+a("Y_PROBE_OFFSET_FROM_EXTRUDER","Prob Y ofseti (mm)","Eksi ön, artı arka.",null,1);
+a("XY_PROBE_SPEED","Ölçümler arası XY hızı (mm/dk)","Prob noktaları arasında.");
+a("Z_PROBE_SPEED_FAST","İlk dokunma hızı (mm/dk)","Çift ölçümde ilk yaklaşma.");
+a("Z_PROBE_SPEED_SLOW","Hassas dokunma hızı (mm/dk)","Asıl ölçüm hızı.");
+a("Z_SAFE_HOMING","Güvenli Z sıfırlama","Z sıfırlanırken prob tabla üzerinde tutulur.",YN,1);
+a("BED_LEVELING_METHOD","Tesviye yöntemi","Kullanılan düzleme algoritması.","0:Yok|3:Çok noktalı otomatik|5:Manuel ağ (mesh)",1);
+a("GRID_MAX_POINTS_X","X ölçüm noktası sayısı","En fazla 15.");
+a("GRID_MAX_POINTS_Y","Y ölçüm noktası sayısı","En fazla 15.");
+a("Z_CLEARANCE_DEPLOY_PROBE","Prob açma yüksekliği (mm)","0'dan büyük olmalı.");
+a("Z_CLEARANCE_BETWEEN_PROBES","Noktalar arası yükseklik (mm)","0'dan büyük olmalı.");
+a("LEFT_PROBE_BED_POSITION","Ölçüm sol sınırı (mm)","Probun gidebildiği en sol X.");
+a("RIGHT_PROBE_BED_POSITION","Ölçüm sağ sınırı (mm)","En sağ X.");
+a("FRONT_PROBE_BED_POSITION","Ölçüm ön sınırı (mm)","En öndeki Y.");
+a("BACK_PROBE_BED_POSITION","Ölçüm arka sınırı (mm)","En arkadaki Y.");
+a("MESH_INSET","Ağ kenar boşluğu (mm)","Manuel ağda kenardan uzaklık.");
+sec("Delta makine (Bluer v3 için kullanılmaz)");
+["SEGMENTS_PER_SECOND","DIAGONAL_ROD","SMOOTH_ROD_OFFSET","EFFECTOR_OFFSET","CARRIAGE_OFFSET","RADIUS","HEIGHT","PRINTABLE_RADIUS","CALIBRATION_RADIUS"].forEach(x=>a("DELTA_"+x,"Delta "+x.toLowerCase().replaceAll("_"," "),"Yalnızca Delta yazıcılarda geçerlidir."));
+sec("Wi-Fi ve bulut");
+a("CFG_WIFI_MODE","Wi-Fi modu","STA mevcut ağına bağlanır, AP kendi ağını açar.","0:STA (ev ağı)|1:AP");
+a("CFG_WIFI_AP_NAME","Wi-Fi ağ adı","Bağlanılacak ağın adı. Paketteki WiFitest örnek değerdir.");
+a("CFG_WIFI_KEY_CODE","Wi-Fi şifresi","Dosyada düz metin olarak durur. Paylaşırken dikkat et.");
+a("CFG_CLOUD_ENABLE","Bulut hizmeti","Üretici bulutu. Yerel kullanımda kapatılabilir.",YN);
+a("CFG_WIFI_CLOUD_HOST","Bulut sunucusu","Bulut adresi.");
+a("CFG_CLOUD_PORT","Bulut portu","Bulut bağlantı noktası.");
+a("WISI_LIST_SCAN","Wi-Fi listesi tarama","Ekranda ağ listesini göster.",YN);
+a("DISABLE_WIFI","Wi-Fi düğmesi","Ekrandaki Wi-Fi düğmesi.","0:Göster|1:Gizle");
+sec("Diğer");
+a("about_type","Hakkında: kart","Yalnızca bilgi ekranında görünür.");
+a("about_version","Hakkında: sürüm","Bilgi metnidir, firmware sürümünü değiştirmez.");
+a("about_company","Hakkında: şirket","Boş bırakılabilir.");
+a("about_email","Hakkında: e-posta","Boş bırakılabilir.");
+a("PAUSE_UNLOAD_LEN","Duraklatmada geri çekme (mm)","Eksi değer geri çeker.");
+a("RESUME_LOAD_LEN","Devamda ileri sürme (mm)","Devam ederken itilen filament.");
+a("RESUME_SPEED","Devam hızı/oranı (%)","0 ise etkisiz.");
+a("cfg_Standby_mode","Bekleme modu","Ekran uyku özelliği.",YN);
+a("cfg_Standby_gap_time","Uyku süresi (sn)","Bekleme modunda uykuya geçiş.");
+a("MACHINE_PARAMETER","Ekrandan parametre ayarı","Ekrandaki ayar menüsü kullanılabilsin mi.",YN);
+
+const $=id=>document.getElementById(id);
+const RX=/^>([A-Za-z0-9_]+)(:|[ \t]+)([^#]*?)([ \t]*)(#.*)?(\r?)$/;
+const WIFI=["CFG_WIFI_MODE","CFG_WIFI_AP_NAME","CFG_WIFI_KEY_CODE"];
+const toU=s=>new TextDecoder().decode(Uint8Array.from(s,c=>c.charCodeAt(0)));
+const toB=s=>String.fromCharCode(...new TextEncoder().encode(s));
+let lines,E,base,val,rows={};
+const DEF=atob(B64);
+function parse(raw){
+  const L=raw.split("\n"),es=[];
+  L.forEach((l,i)=>{const m=l.match(RX);if(m)es.push({i,k:m[1],sep:m[2],v:toU(m[3]),pad:m[4],c:m[5]||"",cr:m[6]})});
+  return [L,es];
+}
+function load(raw){
+  const [L,es]=parse(raw);
+  if(es.length<10)return false;
+  lines=L;E=es;base={};val={};
+  es.forEach(e=>{base[e.k]=val[e.k]=e.v});
+  build();return true;
+}
+const changed=k=>val[k]!==base[k];
+function el(t,p,txt,cls){const x=document.createElement(t);if(txt!=null)x.textContent=txt;if(cls)x.className=cls;p&&p.appendChild(x);return x}
+function build(){
+  const f=$("form");f.textContent="";rows={};
+  const known=new Set(S.flatMap(s=>s.k));
+  const groups=S.concat([{t:"Tanınmayan ayarlar",k:Object.keys(val).filter(k=>!known.has(k))}]);
+  groups.forEach((s,gi)=>{
+    const ks=s.k.filter(k=>k in val);if(!ks.length)return;
+    const d=el("details",f);d.open=gi===4;el("summary",d,s.t+" ("+ks.length+")");
+    ks.forEach(k=>{
+      const [n,desc,o,r]=M[k]||[k,"Bu anahtar için açıklama yok.",null,0];
+      const row=el("div",d,null,"row"),info=el("div",row),nm=el("div",info,n,"name");
+      if(r)el("span",nm,"riskli","risk");
+      el("div",info,k,"key");el("div",info,desc,"mut");
+      const c=el("div",row,null,"ctl");let inp,pick;
+      if(o&&o!=="color"){
+        inp=el("select",c);const opts=o.split("|").map(x=>{const i=x.indexOf(":");return[x.slice(0,i),x.slice(i+1)]});
+        if(!opts.some(x=>x[0]===base[k]))opts.push([base[k],base[k]+" (dosyadaki)"]);
+        opts.forEach(([v,t])=>{el("option",inp,t).value=v});
+      }else if(o==="color"){
+        const w=el("div",c,null,"col");pick=el("input",w);pick.type="color";inp=el("input",w);
+        pick.setAttribute("aria-label",n);pick.oninput=()=>set("0x"+pick.value.slice(1).toUpperCase());
+      }else inp=el("input",c);
+      inp.id="f_"+k;inp.setAttribute("aria-label",n);
+      const back=el("button",c,"Eski değer: "+(base[k]||"boş"));
+      function set(v){val[k]=v;sync();render()}
+      function sync(){
+        if(inp.value!==val[k])inp.value=val[k];
+        if(pick&&/^0x[0-9a-f]{6}$/i.test(val[k]))pick.value="#"+val[k].slice(2).toLowerCase();
+        row.classList.toggle("chg",changed(k));back.hidden=!changed(k);
+      }
+      inp.oninput=inp.onchange=()=>set(inp.value.replace(/[#\r\n]/g,""));
+      back.onclick=()=>set(base[k]);sync();
+      rows[k]={row,d,s:(n+" "+k+" "+desc+" "+s.t).toLocaleLowerCase("tr")};
+    });
+  });
+  filter();render();
+}
+function filter(){
+  const q=$("q").value.trim().toLocaleLowerCase("tr"),only=$("only").checked,vis=new Set();
+  for(const k in rows){const r=rows[k],show=(!q||r.s.includes(q)||k.toLowerCase().includes($("q").value.toLowerCase()))&&(!only||changed(k));r.row.hidden=!show;if(show)vis.add(r.d)}
+  $("form").querySelectorAll("details").forEach(d=>{d.hidden=!vis.has(d);if((q||only)&&vis.has(d))d.open=true});
+}
+const skip=k=>$("nowifi").checked&&WIFI.includes(k)&&!changed(k);
+const ascii=s=>s.replace(/[çÇğĞıİöÖşŞüÜ²×÷°]/g,c=>({ç:"c",Ç:"C",ğ:"g",Ğ:"G",ı:"i",İ:"I",ö:"o",Ö:"O",ş:"s",Ş:"S",ü:"u",Ü:"U","²":"2","×":"x","÷":"/","°":""})[c]);
+function make(){ // dönen değer: her karakter bir bayt
+  const mode=$("mode").value;
+  if(mode==="orig"){
+    const out=lines.slice(),drop=new Set();
+    E.forEach(e=>{
+      if(skip(e.k))drop.add(e.i);
+      else if(changed(e.k))out[e.i]=">"+e.k+e.sep+toB(val[e.k])+(e.pad||(e.c?"\t":""))+e.c+e.cr;
+    });
+    return out.filter((_,i)=>!drop.has(i)).join("\n");
+  }
+  const t=["# Two Trees Bluer v3 - robin_nano35_cfg.txt","# '>' ile baslayan satirlar ayardir, '#' ile baslayanlar aciklamadir.",""];
+  const have=new Map(E.map(e=>[e.k,e])),done=new Set();
+  const known=new Set(S.flatMap(s=>s.k));
+  S.concat([{t:"Tanınmayan ayarlar",k:[...have.keys()].filter(k=>!known.has(k))}]).forEach(s=>{
+    const ks=s.k.filter(k=>have.has(k)&&!skip(k));if(!ks.length)return;
+    t.push("#==================== "+s.t+" ====================","");
+    ks.forEach(k=>{
+      const e=have.get(k),m=M[k];
+      if(m){t.push("# "+m[0]+": "+m[1]);
+        if(m[2]&&m[2]!=="color")t.push("# Secenekler: "+m[2].split("|").map(x=>x.replace(":","=")).join(", "))}
+      if(changed(k))t.push("# DEGISTIRILDI, onceki deger: "+base[k]);
+      t.push(">"+k+(e.sep===":"?":":"\t\t")+val[k],"");
+    });
+  });
+  t.push("#end.","");
+  let s=t.join("\r\n");
+  if(mode==="ascii")s=ascii(s);
+  return toB(s);
+}
+function warnings(){
+  const w=[],n=k=>parseFloat(val[k]),has=k=>k in val;
+  const NUM=/^-?(\d+(\.\d+)?|0x[0-9a-fA-F]+)$/;
+  E.forEach(e=>{if(changed(e.k)&&NUM.test(base[e.k])&&!NUM.test(val[e.k]))w.push(e.k+": sayı olmalı (ondalık için nokta kullan).")});
+  E.forEach(e=>{if(/^cfg_point\d$/.test(e.k)){const p=val[e.k].split(",").map(Number);if(p.length!==2||p.some(isNaN)||p[0]<0||p[1]<0||p[0]>n("X_MAX_POS")||p[1]>n("Y_MAX_POS"))w.push(e.k+": X,Y biçiminde ve hareket alanı içinde olmalı.")}});
+  if(n("HEATER_0_MAXTEMP")>260)w.push("Nozul üst sınırı 260 °C üstünde. Hotend'de PTFE boru nozula kadar iniyorsa zarar görür ve zararlı duman çıkarır.");
+  if(n("BED_MAXTEMP")>110)w.push("Tabla üst sınırı "+val.BED_MAXTEMP+" °C. Donanımın gerçek dayanımını kontrol et.");
+  if(n("EXTRUDE_MINTEMP")<170)w.push("Ekstrüzyon alt sıcaklığı 170 °C altında.");
+  if(val.MIN_SOFTWARE_ENDSTOPS==="0"||val.MAX_SOFTWARE_ENDSTOPS==="0")w.push("Yazılımsal sınır kapalı. Eksenler çarpabilir.");
+  for(const k of ["X_MAX_POS","Y_MAX_POS","Z_MAX_POS"])if(has(k)&&changed(k)&&n(k)>n2(base[k]))w.push(k+" büyütüldü. Mekanik boyu ölçmeden kullanma.");
+  if(n("LEFT_PROBE_BED_POSITION")>=n("RIGHT_PROBE_BED_POSITION")||n("FRONT_PROBE_BED_POSITION")>=n("BACK_PROBE_BED_POSITION"))w.push("Ölçüm sınırları ters.");
+  if(val.BLTOUCH==="1"&&(val.Z_MIN_PROBE_PIN_MODE==="0"||val.BED_LEVELING_METHOD==="5"))w.push("BLTouch açık, ama prob bağlantısı kapalı veya yöntem manuel ağ. Yazıcında gerçekten prob var mı kontrol et.");
+  if(!skip("CFG_WIFI_AP_NAME")&&val.CFG_WIFI_AP_NAME==="WiFitest")w.push("Dosya Wi-Fi adını WiFitest yapacak. Yazıcı ağdan düşebilir.");
+  return w;
+}
+const n2=s=>parseFloat(s);
+function render(){
+  $("out").textContent=toU(make());
+  const ul=$("warns");ul.textContent="";warnings().forEach(x=>el("li",ul,x));
+  const c=E.filter(e=>changed(e.k)).map(e=>e.k+": "+(base[e.k]||"boş")+" → "+(val[e.k]||"boş"));
+  $("diff").textContent=c.length?c.length+" değişiklik. "+c.join(" · "):"Henüz değişiklik yok.";
+}
+$("q").oninput=$("only").onchange=filter;
+$("mode").onchange=$("nowifi").onchange=render;
+$("reset").onclick=()=>{val={...base};build()};
+$("openBtn").onclick=()=>$("file").click();
+$("file").onchange=async()=>{
+  const f=$("file").files[0];if(!f)return;
+  const raw=Array.from(new Uint8Array(await f.arrayBuffer()),b=>String.fromCharCode(b)).join("");
+  $("src").textContent=load(raw)?"Yüklü dosya: "+f.name:"Bu dosya bir robin_nano35_cfg dosyasına benzemiyor. Önceki dosya duruyor.";
+  $("file").value="";
+};
+let dlp=null;
+if(window.claude?.use)claude.use("downloads").then(d=>dlp=d,()=>{});
+$("dl").onclick=async()=>{
+  const bytes=Uint8Array.from(make(),c=>c.charCodeAt(0)),blob=new Blob([bytes],{type:"text/plain"}),name="robin_nano35_cfg.txt";
+  try{
+    if(window.claude?.use){
+      if(!dlp){$("msg").textContent="Bu görünümde indirme yok. Kopyala düğmesini kullan.";return}
+      await dlp.save({filename:name,data:blob});
+    }else{const x=el("a",document.body);x.href=URL.createObjectURL(blob);x.download=name;x.click();x.remove()}
+    $("msg").textContent="Dosya hazırlandı.";
+  }catch(e){$("msg").textContent="Dosya kaydedilmedi."}
+};
+$("copy").onclick=()=>{
+  navigator.clipboard.writeText($("out").textContent).then(()=>$("msg").textContent="Kopyalandı.",()=>{getSelection().selectAllChildren($("out"));$("msg").textContent="Metin seçildi, elle kopyala."});
+};
+load(DEF);
+</script>
+</body></html>
